@@ -102,6 +102,16 @@ watching_together/
 - Swagger UI: http://127.0.0.1:8000/api/docs/
 - OpenAPI Schema: http://127.0.0.1:8000/api/schema/
 
+## MCP-сервер (доступ для AI-моделей)
+
+Проект предоставляет MCP-сервер (Model Context Protocol) для доступа внешних
+AI-моделей к контенту: каталогу, отзывам, группам и личным объектам.
+
+- Эндпоинт: `POST /mcp` (Streamable HTTP, JSON-RPC 2.0, без SSE — совместимо с beget.ru)
+- Публичные инструменты доступны без авторизации; личные — по `Authorization: Bearer <MCP-токен или JWT>`
+- Создание токена: `python manage.py create_mcp_token <username> --name "AI client"`
+- Подробности и примеры подключения: [docs/MCP.md](docs/MCP.md)
+
 ## Разработка
 
 ### Создание миграций

@@ -80,10 +80,16 @@ watching_together/
 │   │   ├── context_processors.py
 │   │   ├── urls.py
 │   │   └── admin.py
-│   └── api/               # API v1 (агрегация)
-│       ├── __init__.py
-│       ├── urls.py
-│       └── views.py
+│   ├── api/               # API v1 (агрегация)
+│   │   ├── __init__.py
+│   │   ├── urls.py
+│   │   └── views.py
+│   └── mcp/               # MCP-сервер для внешних AI-моделей
+│       ├── models.py      # Персональные MCP-токены
+│       ├── views.py       # Streamable HTTP endpoint /mcp
+│       ├── tools.py       # Инструменты (каталог, отзывы, группы, мои объекты)
+│       ├── auth.py        # Bearer-аутентификация (MCP-токен / JWT)
+│       └── protocol.py    # JSON-RPC 2.0 / MCP
 ├── templates/             # Django Templates
 │   ├── base.html
 │   ├── includes/
@@ -420,6 +426,15 @@ DELETE /api/v1/reviews/{id}/           # Удаление отзыва
 POST   /api/v1/reviews/{id}/comments/  # Добавить комментарий
 GET    /api/v1/reviews/{id}/comments/  # Комментарии к отзыву
 ```
+
+### MCP-сервер (Model Context Protocol)
+```
+POST   /mcp                            # Streamable HTTP, JSON-RPC 2.0, stateless JSON
+```
+- Доступ внешних AI-моделей к каталогу контента, отзывам, группам и личным объектам
+- Публичные инструменты без авторизации; личные — по `Authorization: Bearer <MCP-токен или JWT>`
+- Персональные MCP-токены создаются командой `python manage.py create_mcp_token <username>`
+- Подробная документация: `docs/MCP.md`
 
 ## Django Templates (MVP)
 

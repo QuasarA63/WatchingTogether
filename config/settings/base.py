@@ -43,6 +43,7 @@ LOCAL_APPS = [
     'apps.reviews',
     'apps.notifications',
     'apps.api',
+    'apps.mcp',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -225,3 +226,17 @@ CORS_ALLOW_CREDENTIALS = True
 TURNSTILE_SITE_KEY = config('TURNSTILE_SITE_KEY', default='')
 TURNSTILE_SECRET_KEY = config('TURNSTILE_SECRET_KEY', default='')
 TURNSTILE_ENABLED = bool(TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY)
+
+# MCP server (Model Context Protocol)
+# Эндпоинт: /mcp (Streamable HTTP)
+MCP_SERVER_NAME = 'watching-together'
+MCP_SERVER_VERSION = '1.0.0'
+MCP_MAX_REQUEST_BYTES = 1024 * 1024
+# Дополнительные разрешённые Origin для браузерных MCP-клиентов
+# (через запятую). Домены из ALLOWED_HOSTS и CORS_ALLOWED_ORIGINS
+# разрешаются автоматически. '*' разрешает любой Origin.
+MCP_ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in config('MCP_ALLOWED_ORIGINS', default='').split(',')
+    if origin.strip()
+]

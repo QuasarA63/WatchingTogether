@@ -8,12 +8,18 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.conf.urls.i18n import i18n_patterns
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+from apps.mcp.views import MCPView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     
     # API
     path('api/v1/', include('apps.api.urls')),
+
+    # MCP server (Model Context Protocol, Streamable HTTP)
+    path('mcp', MCPView.as_view(), name='mcp'),
+    path('mcp/', MCPView.as_view()),
+    path('api/mcp', MCPView.as_view(), name='api-mcp'),
     
     # API Documentation
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),

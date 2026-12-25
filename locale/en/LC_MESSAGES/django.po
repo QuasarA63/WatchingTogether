@@ -1073,3 +1073,73 @@ msgstr "to leave a comment."
 
 msgid "Комментариев пока нет."
 msgstr "No comments yet."
+
+msgid "MCP-токены для AI-помощников"
+msgstr "MCP tokens for AI assistants"
+
+msgid "Новый токен создан"
+msgstr "New token created"
+
+msgid "Скопируйте токен сейчас — второй раз он не будет показан."
+msgstr "Copy the token now — it will not be shown again."
+
+msgid "Скопировать"
+msgstr "Copy"
+
+msgid "Например, VoiceNotes"
+msgstr "For example, VoiceNotes"
+
+msgid "Создать токен"
+msgstr "Create token"
+
+#, python-format
+msgid "Активных токенов: %(count)s из %(limit)s."
+msgstr "Active tokens: %(count)s of %(limit)s."
+
+msgid "Сниппет для подключения"
+msgstr "Connection snippet"
+
+msgid "Префикс"
+msgstr "Prefix"
+
+msgid "Создан"
+msgstr "Created"
+
+msgid "Последнее использование"
+msgstr "Last used"
+
+msgid "Не использовался"
+msgstr "Never used"
+
+msgid "Отключён"
+msgstr "Disabled"
+
+msgid "Отключить"
+msgstr "Disable"
+
+msgid "У вас пока нет MCP-токенов."
+msgstr "You have no MCP tokens yet."
+
+msgid "Скопировано"
+msgstr "Copied"
+
+msgid "Укажите название токена."
+msgstr "Enter a token name."
+
+msgid "Название токена не должно превышать 100 символов."
+msgstr "Token name must not exceed 100 characters."
+
+#, python-format
+msgid "Достигнут лимит активных токенов (%(limit)s). Отключите неиспользуемый токен."
+msgstr "Active token limit (%(limit)s) reached. Disable an unused token."
+
+#, python-format
+msgid "MCP-токен «%(name)s» создан."
+msgstr "MCP token “%(name)s” created."
+
+#, python-format
+msgid "Токен «%(name)s» отключён."
+msgstr "Token “%(name)s” disabled."
+
+msgid "Токен уже отключён."
+msgstr "Token is already disabled."

@@ -232,6 +232,8 @@ TURNSTILE_ENABLED = bool(TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY)
 MCP_SERVER_NAME = 'watching-together'
 MCP_SERVER_VERSION = '1.0.0'
 MCP_MAX_REQUEST_BYTES = 1024 * 1024
+# Публичный URL MCP-эндпоинта (показывается в профиле в сниппете подключения)
+MCP_PUBLIC_URL = config('MCP_PUBLIC_URL', default='https://wt.larimaritgroup.ru/mcp')
 # Дополнительные разрешённые Origin для браузерных MCP-клиентов
 # (через запятую). Домены из ALLOWED_HOSTS и CORS_ALLOWED_ORIGINS
 # разрешаются автоматически. '*' разрешает любой Origin.

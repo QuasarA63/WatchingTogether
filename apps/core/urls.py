@@ -14,4 +14,10 @@ urlpatterns = [
     path('logout/', web_views.logout_view, name='logout'),
     path('profile/', web_views.profile_view, name='profile'),
     path('profile/edit/', web_views.profile_edit_view, name='profile_edit'),
+    path('profile/mcp-tokens/create/', web_views.mcp_token_create, name='mcp_token_create'),
+    path(
+        'profile/mcp-tokens/<int:pk>/deactivate/',
+        web_views.mcp_token_deactivate,
+        name='mcp_token_deactivate',
+    ),
 ]

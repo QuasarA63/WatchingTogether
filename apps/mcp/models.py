@@ -19,6 +19,7 @@ class MCPToken(TimeStampedModel):
 
     TOKEN_PREFIX = 'wtmcp_'
     PREFIX_DISPLAY_LENGTH = 12
+    MAX_ACTIVE_PER_USER = 10
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,

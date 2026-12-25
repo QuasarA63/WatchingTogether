@@ -1,10 +1,13 @@
-from django.shortcuts import render, redirect
+from django.conf import settings
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Count, Max, Prefetch
 from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
+from apps.mcp.models import MCPToken
 from apps.reviews.models import Review
 from apps.content.models import ContentItem, UserContentItem
 from apps.groups.models import Group
@@ -95,11 +98,73 @@ def profile_view(request):
 
     user_groups = request.user.member_groups.all()
 
+    mcp_tokens = list(request.user.mcp_tokens.all())
+    active_mcp_tokens_count = sum(1 for token in mcp_tokens if token.is_active)
+
+    # Сырой токен хранится в сессии до первого показа и удаляется из неё
+    # при отображении профиля, чтобы его нельзя было увидеть повторно.
+    mcp_new_token = request.session.pop('mcp_new_token', None)
+
     context = {
         'reviews_page': reviews_page,
         'user_groups': user_groups,
+        'mcp_tokens': mcp_tokens,
+        'mcp_active_tokens_count': active_mcp_tokens_count,
+        'mcp_token_limit': MCPToken.MAX_ACTIVE_PER_USER,
+        'mcp_new_token': mcp_new_token,
+        'mcp_endpoint_url': getattr(
+            settings, 'MCP_PUBLIC_URL', 'https://wt.larimaritgroup.ru/mcp'
+        ),
     }
     return render(request, 'pages/profile.html', context)
+
+
+@login_required
+@require_POST
+def mcp_token_create(request):
+    """
+    Создание персонального MCP-токена из профиля.
+
+    Сырой токен не сохраняется в БД (только хеш) и не логируется;
+    он один раз передаётся через сессию на страницу профиля.
+    """
+    name = (request.POST.get('name') or '').strip()
+    if not name:
+        messages.error(request, _('Укажите название токена.'))
+        return redirect('profile')
+    if len(name) > 100:
+        messages.error(request, _('Название токена не должно превышать 100 символов.'))
+        return redirect('profile')
+
+    active_count = MCPToken.objects.filter(user=request.user, is_active=True).count()
+    if active_count >= MCPToken.MAX_ACTIVE_PER_USER:
+        messages.error(
+            request,
+            _('Достигнут лимит активных токенов (%(limit)s). Отключите неиспользуемый токен.')
+            % {'limit': MCPToken.MAX_ACTIVE_PER_USER},
+        )
+        return redirect('profile')
+
+    token, raw_token = MCPToken.generate(user=request.user, name=name)
+    request.session['mcp_new_token'] = raw_token
+    messages.success(request, _('MCP-токен «%(name)s» создан.') % {'name': token.name})
+    return redirect('profile')
+
+
+@login_required
+@require_POST
+def mcp_token_deactivate(request, pk):
+    """
+    Отключение своего MCP-токена (без удаления — сохраняется история).
+    """
+    token = get_object_or_404(MCPToken, pk=pk, user=request.user)
+    if token.is_active:
+        token.is_active = False
+        token.save(update_fields=['is_active', 'updated_at'])
+        messages.info(request, _('Токен «%(name)s» отключён.') % {'name': token.name or token.prefix})
+    else:
+        messages.info(request, _('Токен уже отключён.'))
+    return redirect('profile')
 
 
 @login_required

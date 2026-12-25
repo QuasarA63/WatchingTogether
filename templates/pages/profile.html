@@ -73,6 +73,106 @@
     </div>
 
     <div class="col-md-8">
+        <!-- MCP-токены для AI-помощников -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-robot"></i> {% trans "MCP-токены для AI-помощников" %}
+            </div>
+            <div class="card-body">
+                {% if mcp_new_token %}
+                    <div class="alert alert-success" role="alert">
+                        <h6 class="alert-heading"><i class="bi bi-key"></i> {% trans "Новый токен создан" %}</h6>
+                        <p class="mb-2">{% trans "Скопируйте токен сейчас — второй раз он не будет показан." %}</p>
+                        <div class="input-group">
+                            <input type="text" class="form-control font-monospace" id="mcp-new-token" value="{{ mcp_new_token }}" readonly>
+                            <button class="btn btn-outline-success" type="button" data-copy-target="#mcp-new-token">
+                                <i class="bi bi-clipboard"></i> {% trans "Скопировать" %}
+                            </button>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <form method="post" action="{% url 'mcp_token_create' %}" class="row g-2 align-items-end mb-2">
+                    {% csrf_token %}
+                    <div class="col-sm-8">
+                        <label for="mcp-token-name" class="form-label">{% trans "Название" %}</label>
+                        <input type="text" class="form-control" id="mcp-token-name" name="name" maxlength="100" placeholder="{% trans 'Например, VoiceNotes' %}" required>
+                    </div>
+                    <div class="col-sm-4">
+                        <button type="submit" class="btn btn-primary w-100" {% if mcp_active_tokens_count >= mcp_token_limit %}disabled{% endif %}>
+                            <i class="bi bi-plus-lg"></i> {% trans "Создать токен" %}
+                        </button>
+                    </div>
+                </form>
+                <p class="text-muted small mb-3">
+                    {% blocktrans with count=mcp_active_tokens_count limit=mcp_token_limit %}Активных токенов: {{ count }} из {{ limit }}.{% endblocktrans %}
+                </p>
+
+                <div class="mb-3">
+                    <div class="small text-muted mb-1">{% trans "Сниппет для подключения" %}:</div>
+                    <div class="input-group">
+                        <pre class="form-control bg-light mb-0 small" id="mcp-connection-snippet">URL: {{ mcp_endpoint_url }}
+Authorization: Bearer {% if mcp_new_token %}{{ mcp_new_token }}{% else %}wtmcp_...{% endif %}</pre>
+                        <button class="btn btn-outline-secondary" type="button" data-copy-target="#mcp-connection-snippet" title="{% trans 'Скопировать' %}">
+                            <i class="bi bi-clipboard"></i>
+                        </button>
+                    </div>
+                </div>
+
+                {% if mcp_tokens %}
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>{% trans "Название" %}</th>
+                                    <th>{% trans "Префикс" %}</th>
+                                    <th>{% trans "Создан" %}</th>
+                                    <th>{% trans "Последнее использование" %}</th>
+                                    <th>{% trans "Статус" %}</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for token in mcp_tokens %}
+                                    <tr>
+                                        <td>{{ token.name|default:"—" }}</td>
+                                        <td><code>{{ token.prefix }}…</code></td>
+                                        <td>{{ token.created_at|date:"d.m.Y H:i" }}</td>
+                                        <td>
+                                            {% if token.last_used_at %}
+                                                {{ token.last_used_at|date:"d.m.Y H:i" }}
+                                            {% else %}
+                                                <span class="text-muted">{% trans "Не использовался" %}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if token.is_active %}
+                                                <span class="badge bg-success">{% trans "Активен" %}</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{% trans "Отключён" %}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-end">
+                                            {% if token.is_active %}
+                                                <form method="post" action="{% url 'mcp_token_deactivate' token.pk %}" class="d-inline">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                        <i class="bi bi-power"></i> {% trans "Отключить" %}
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">{% trans "У вас пока нет MCP-токенов." %}</p>
+                {% endif %}
+            </div>
+        </div>
+
         <h4><i class="bi bi-star"></i> {% trans "Мои отзывы" %}</h4>
         {% if reviews_page %}
             {% for review in reviews_page %}
@@ -135,4 +235,60 @@
         {% endif %}
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    function copyFromTarget(button) {
+        var target = document.querySelector(button.dataset.copyTarget);
+        if (!target) {
+            return;
+        }
+        var text = target.value !== undefined ? target.value : target.innerText;
+
+        function showCopied() {
+            var original = button.innerHTML;
+            button.innerHTML = '<i class="bi bi-check2"></i> {% trans "Скопировано" %}';
+            setTimeout(function () {
+                button.innerHTML = original;
+            }, 2000);
+        }
+
+        function fallbackCopy() {
+            if (target.select) {
+                target.select();
+                target.setSelectionRange(0, target.value.length);
+            } else {
+                var range = document.createRange();
+                range.selectNodeContents(target);
+                var selection = window.getSelection();
+                selection.removeAllRanges();
+                selection.addRange(range);
+            }
+            try {
+                document.execCommand('copy');
+            } catch (e) {
+                /* ignore */
+            }
+            if (window.getSelection) {
+                window.getSelection().removeAllRanges();
+            }
+            showCopied();
+        }
+
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(showCopied).catch(fallbackCopy);
+        } else {
+            fallbackCopy();
+        }
+    }
+
+    document.querySelectorAll('[data-copy-target]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            copyFromTarget(button);
+        });
+    });
+})();
+</script>
 {% endblock %}
